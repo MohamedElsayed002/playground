@@ -1,11 +1,13 @@
 import logging
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 import os
 from urllib.parse import unquote
+# urlsplit
 
 from fastapi import FastAPI, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+# from mcp.server.transport_security import TransportSecuritySettings
 
 from app.core.config import settings
 
@@ -32,10 +34,13 @@ from app.core.middleware import RequestLoggingMiddleware, SecurityHeadersMiddlew
 from app.exceptions.handlers import register_exception_handlers
 from app.db.session import create_all_tables
 from app.routes import auth, users, products, orders, files, audit_logs, normalized_products, flash_sale
+from app.mcp.route import router as mcp_router
+from app.mcp.tools.mcp_server import shop_mcp_server
 from app.services.inngest import inngest_client, inngest_functions
 
 
 from app.tools.strands import create_agent
+# from app.tools.mcp_server import shop_mcp_server
 from app.schemas.assistant import ShopAssistantRequest, ShopAssistantResponse
 from app.core.dependencies import get_current_user, get_db
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,14 +50,15 @@ from app.models.user import User
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info(f"Starting {settings.APP_NAME} [{settings.APP_ENV}]")
-
-    if not settings.is_production:
-        await create_all_tables()
-        logger.info("Database tables ready")
-
-    yield
-
-    logger.info("Shutting down...")
+    async with AsyncExitStack() as stack:
+        await stack.enter_async_context(shop_mcp_server.session_manager.run())
+        if not settings.is_production:
+            await create_all_tables()
+            logger.info("Database tables ready")
+        try:
+            yield
+        finally:
+            logger.info("Shutting down...")
 
 
 # App
@@ -115,6 +121,7 @@ app.include_router(files.router, prefix=API_PREFIX)
 app.include_router(audit_logs.router, prefix=API_PREFIX)
 app.include_router(normalized_products.router, prefix=API_PREFIX)
 app.include_router(flash_sale.router, prefix=API_PREFIX)
+app.include_router(mcp_router, prefix=API_PREFIX)
 
 
 @app.get("/")
@@ -154,6 +161,7 @@ async def chat_bot(
         first_name=current_user.first_name,
         last_name=current_user.last_name,
         messages=context,
+        # authorization_header=request.headers.get("authorization"),
     )
 
     result = await agent.invoke_async(user_message)

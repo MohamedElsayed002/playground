@@ -1,6 +1,7 @@
 import time 
 import uuid 
 import logging 
+import re
 
 from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -30,11 +31,16 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         start_time = time.perf_counter()
 
         # Log the incoming request 
+        request_path = re.sub(
+            r"(/api/v1/)[^/]+(/mcp(?:/|$))",
+            r"\1[REDACTED]\2",
+            request.url.path,
+        )
         logger.info({
             "event": "request_start",
             "request_id": request_id,
             "method": request.method,
-            "path": request.url.path
+            "path": request_path
         })
 
         try:

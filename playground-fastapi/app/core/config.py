@@ -62,6 +62,8 @@ class Settings(BaseSettings):
 
     BEDROCK_MODEL_ID: str 
 
+    MCP_SERVER_URL: str 
+
 
     # Pydantic-settings config: reads from .env file
     model_config = SettingsConfigDict(env_file=".env",case_sensitive=True)
