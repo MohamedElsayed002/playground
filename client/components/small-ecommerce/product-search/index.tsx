@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Search } from "lucide-react";
-import { debounce, parseAsString, useQueryState } from "nuqs";
+import { debounce, parseAsInteger, parseAsString, useQueryState } from "nuqs";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -21,8 +21,12 @@ export function ProductSearch() {
 
   const [query, setQuery] = useQueryState(
     "q",
-    parseAsString.withOptions({ history: "replace", limitUrlUpdates: debounce(300) }),
+    parseAsString.withOptions({
+      history: "replace",
+      limitUrlUpdates: debounce(300),
+    }),
   );
+  const [, setPage] = useQueryState("page", parseAsInteger.withDefault(1));
 
   const form = useForm<ProductSearchFormValues>({
     resolver: zodResolver(productSearchFormSchema),
@@ -59,7 +63,10 @@ export function ProductSearch() {
             type="search"
             maxLength={100}
             {...form.register("query", {
-              onChange: (event) => void setQuery(event.target.value.trim() || null),
+              onChange: (event) => {
+                void setQuery(event.target.value.trim() || null);
+                void setPage(1);
+              },
             })}
             placeholder="Try ‘wireless headphones’"
             autoComplete="off"

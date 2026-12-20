@@ -2,7 +2,6 @@
 
 import type { components } from "@/lib/api/schema";
 import { SingleProduct } from "./single-product";
-import { useAuthStoreFastAPI } from "@/store/auth-fastapi.store";
 
 type Product = components["schemas"]["ProductListResponse"];
 
