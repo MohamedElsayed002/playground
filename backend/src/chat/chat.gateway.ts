@@ -20,7 +20,7 @@ import {
 const socketUserMap = new Map<string, string>();
 
 @WebSocketGateway({
-  cors: { origin: '*', credentials: true },
+  cors: { origin: process.env.FRONTEND_URL ?? 'http://localhost:3000', credentials: true },
   namespace: '/chat',
 })
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {

@@ -14,6 +14,7 @@ import { useState } from "react";
 import { sileo } from "sileo";
 import { useAuthStoreFastAPI } from "@/store/auth-fastapi.store";
 import { unwrapActionResult } from "@/lib/action-result";
+import { searchProducts } from "@/actions/product";
 
 type AddCartItemVariables = {
   productId: number;
@@ -152,3 +153,12 @@ export const useRemoveItemCart = () => {
   };
 };
 
+
+export function useProductSearch(query: string) {
+  return useQuery({
+    queryKey: ["small-ecommerce", "product-search", query],
+    queryFn: () => searchProducts(query),
+    enabled: query.length >= 2,
+    staleTime: 30_000,
+  });
+}

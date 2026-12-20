@@ -49,6 +49,84 @@ async def create_category(db: AsyncSession, data: CategoryCreate) -> Category:
     await db.refresh(category)
     return category
 
+
+async def search_products(
+    db: AsyncSession, 
+    search_term: str,
+    limit: int = 20
+):
+    search_term = search_term.strip()
+
+    if not search_term:
+        return []
+
+    # Build the same document expression 
+    # used by PostgreSQL GIN index
+    search_document = func.to_tsvector(
+        "simple",
+        func.coalesce(Product.name, "")
+        + " "
+        + func.coalesce(Product.short_description, "")
+        + " "
+        + func.coalesce(Product.description, "")
+    )
+
+    # Convert user input into a full-text query.
+    ts_query = func.websearch_to_tsquery(
+        "simple",
+        search_term
+    )
+
+    # Full text matching
+    full_text_match = search_document.op("@@")(
+        ts_query
+    )
+
+    # Trigram fuzzy matching
+    fuzzy_match = Product.name.op("%")(
+        search_term
+    )
+
+    # Combine the two search techniques
+    search_condition = or_(
+        full_text_match,
+        fuzzy_match
+    )
+
+    # Calculate relevance 
+    full_text_rank = func.ts_rank_cd(
+        search_document, 
+        ts_query
+    )
+
+    fuzzy_rank = func.similarity(
+        Product.name,
+        search_term
+    )
+
+    relevance_score = (
+        full_text_rank + fuzzy_rank
+    )
+
+    statement = (
+        select(
+            Product,
+            relevance_score.label("score")
+        )
+        .where(
+            Product.is_active.is_(True),
+            search_condition
+        )
+        .order_by(
+            relevance_score.desc()
+        )
+        .limit(limit)
+    )
+
+    result = await db.execute(statement)
+
+    return result.all()
+
 async def list_categories(db: AsyncSession) -> list[Category]:
     result = await db.execute(select(Category).order_by(Category.name))
     return list(result.scalars().all())

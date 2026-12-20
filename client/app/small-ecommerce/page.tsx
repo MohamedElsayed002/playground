@@ -6,6 +6,7 @@ import { ProductsGrid } from "./products-grid";
 import { cookies } from "next/headers";
 import { getApiErrorMessage } from "@/lib/action-result";
 import type { components } from "@/lib/api/schema";
+import { ProductSearch } from "@/components/small-ecommerce/product-search";
 
 export const metadata: Metadata = {
   title: "Small E-commerce",
@@ -70,6 +71,7 @@ export default async function Page() {
           </div>
         </div>
       </section>
+      <ProductSearch />
 
       <section className="rounded-[28px] border border-slate-200/70 bg-white/80 p-5 shadow-[0_25px_60px_-30px_rgba(15,23,42,0.35)] backdrop-blur-xl md:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">

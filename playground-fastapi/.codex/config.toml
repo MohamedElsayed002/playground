@@ -1,0 +1,13 @@
+[mcp_servers.playground_shop]
+url = "http://127.0.0.1:8000/mcp"
+bearer_token_env_var = "SHOP_MCP_ACCESS_TOKEN"
+enabled = true
+default_tools_approval_mode = "prompt"
+enabled_tools = [
+  "get_current_user",
+  "search_products",
+  "get_user_cart",
+  "get_user_orders",
+  "add_product_to_cart",
+  "remove_product_from_cart",
+]

@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import get_db, get_current_user, require_admin 
 from app.schemas.product import (
     CategoryCreate, CategoryUpdate, CategoryResponse, CategoryWithChildren,
-    ProductCreate, ProductUpdate, ProductResponse, ProductListResponse, ProductImageResponse
+    ProductCreate, ProductUpdate, ProductResponse, ProductListResponse, ProductImageResponse, ProductSearchItem
 )
 from app.schemas.common import PaginatedResponse 
 from app.services import product_service, file_service
@@ -270,3 +270,31 @@ async def delete_product_image_compat(
     Preferred route: DELETE /products/{product_id}/images/{image_id}
     """
     await product_service.delete_product_image(db, product_id, image_id)
+
+
+@router.get("/search",response_model=list[ProductSearchItem])
+async def search_products(
+    q: str = Query(min_length=2, max_length=100),
+    limit: int = Query(default=20, ge=1, le=50),
+    session: AsyncSession = Depends(get_db)
+):
+    rows = await product_service.search_products(db=session, search_term=q, limit=limit)
+
+    return [
+        ProductSearchItem(
+            id=product.id,
+            name=product.name,
+            image=(
+                next((image.url for image in product.images if image.is_primary), None)
+                or next(
+                    (image.url for image in sorted(product.images, key=lambda item: item.sort_order)),
+                    None,
+                )
+            ),
+            description=product.description,
+            slug=product.slug,
+            price=product.price,
+            score=float(score),
+        )
+        for product, score in rows
+    ]

@@ -122,3 +122,13 @@ class ProductListResponse(BaseModel):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class ProductSearchItem(BaseModel):
+    id: int
+    name: str
+    slug: str
+    image: str | None = None
+    description: str | None = None
+    price: Decimal
+    score: float

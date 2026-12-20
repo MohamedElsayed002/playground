@@ -418,6 +418,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Products */
+        get: operations["search_products_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/": {
         parameters: {
             query?: never;
@@ -1004,6 +1021,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shop-assistant-bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chat Bot */
+        post: operations["chat_bot_api_v1_shop_assistant_bot_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1069,6 +1103,7 @@ export interface components {
         Body_extract_pdf_api_v1_files_pdf_extract_post: {
             /**
              * File
+             * Format: binary
              * @description PDF file to extract text from
              */
             file: string;
@@ -1077,13 +1112,17 @@ export interface components {
         Body_extract_pdf_authenticated_api_v1_files_pdf_extract_authenticated_post: {
             /**
              * File
+             * Format: binary
              * @description PDF file to extract text from
              */
             file: string;
         };
         /** Body_extract_pdf_pipeline_api_v1_files_extract_csv_pipeline_post */
         Body_extract_pdf_pipeline_api_v1_files_extract_csv_pipeline_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_login_api_v1_auth_login_post */
@@ -1127,6 +1166,7 @@ export interface components {
         Body_upload_avatar_api_v1_users_me_avatar_post: {
             /**
              * File
+             * Format: binary
              * @description Profile image (JPEG, PNG, WebP)
              */
             file: string;
@@ -1135,6 +1175,7 @@ export interface components {
         Body_upload_document_api_v1_files_documents_post: {
             /**
              * File
+             * Format: binary
              * @description Document file (PDF, DOC, DOCX)
              */
             file: string;
@@ -1143,13 +1184,17 @@ export interface components {
         Body_upload_image_api_v1_files_images_post: {
             /**
              * File
+             * Format: binary
              * @description Image file (JPEG, PNG, WebP, GIF)
              */
             file: string;
         };
         /** Body_upload_product_image_api_v1_products__product_id__images_post */
         Body_upload_product_image_api_v1_products__product_id__images_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** CVStructuredData */
@@ -1752,6 +1797,23 @@ export interface components {
             /** Flash Sales */
             flash_sales?: components["schemas"]["FlashSaleResponse"][];
         };
+        /** ProductSearchItem */
+        ProductSearchItem: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Image */
+            image?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Price */
+            price: string;
+            /** Score */
+            score: number;
+        };
         /**
          * ProductUpdate
          * @description All fields optional for PATCH semantics.
@@ -1806,6 +1868,31 @@ export interface components {
             total_jobs: number;
             /** Jobs */
             jobs: components["schemas"]["Job"][];
+        };
+        /**
+         * ShopAssistantRequest
+         * @example {
+         *       "message": "Hello, can you help me?"
+         *     }
+         */
+        ShopAssistantRequest: {
+            /** Message */
+            message: string;
+            /**
+             * Conversation Id
+             * @description Omit this field to start a new conversation. For follow-up messages, send the conversation_id returned by the previous response.
+             */
+            conversation_id?: string | null;
+        };
+        /** ShopAssistantResponse */
+        ShopAssistantResponse: {
+            /** Reply */
+            reply: string;
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
         };
         /**
          * TokenResponse
@@ -2795,6 +2882,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_products_api_v1_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductSearchItem"][];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3879,6 +3998,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    chat_bot_api_v1_shop_assistant_bot_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShopAssistantRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShopAssistantResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

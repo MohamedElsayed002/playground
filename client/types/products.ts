@@ -1,3 +1,23 @@
+import { z } from "zod";
+
+import type { components } from "@/lib/api/schema";
+
+export const productSearchItemSchema: z.ZodType<components["schemas"]["ProductSearchItem"]> =
+  z.object({
+    id: z.number().int(),
+    name: z.string(),
+    slug: z.string(),
+    image: z.string().nullable().optional(),
+    description: z.string().nullable().optional(),
+    price: z.string(),
+    score: z.number(),
+  });
+
+export const productSearchResponseSchema = z.array(productSearchItemSchema);
+export const productSearchErrorSchema = z.object({ error: z.string() });
+
+export type ProductSearchItem = z.infer<typeof productSearchItemSchema>;
+
 export interface ProductImageData {
   id?: number;
   url: string;
