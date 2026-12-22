@@ -35,13 +35,6 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           ))}
         </div>
       )}
-
-      <Link
-        href="/small-ecommerce"
-        className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-blue-700"
-      >
-        ← Back to products
-      </Link>
     </div>
   );
 }

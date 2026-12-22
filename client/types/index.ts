@@ -22,6 +22,7 @@ export interface GQL_Single_User {
 export interface AuthProfile {
   id: string;
   userId: string;
+  role: string;
   username: string;
   email: string;
   avatarUrl: string | null;

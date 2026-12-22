@@ -33,7 +33,7 @@ from app.core.rate_limiter import limiter
 from app.core.middleware import RequestLoggingMiddleware, SecurityHeadersMiddleware
 from app.exceptions.handlers import register_exception_handlers
 from app.db.session import create_all_tables
-from app.routes import auth, users, products, orders, files, audit_logs, normalized_products, flash_sale
+from app.routes import auth, users, products, orders, files, audit_logs, normalized_products, flash_sale, admin_dashboard
 from app.mcp.route import router as mcp_router
 from app.mcp.tools.mcp_server import shop_mcp_server
 from app.services.inngest import inngest_client, inngest_functions
@@ -121,6 +121,7 @@ app.include_router(files.router, prefix=API_PREFIX)
 app.include_router(audit_logs.router, prefix=API_PREFIX)
 app.include_router(normalized_products.router, prefix=API_PREFIX)
 app.include_router(flash_sale.router, prefix=API_PREFIX)
+app.include_router(admin_dashboard.router, prefix=API_PREFIX)
 app.include_router(mcp_router, prefix=API_PREFIX)
 
 

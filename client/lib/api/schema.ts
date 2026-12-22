@@ -1004,6 +1004,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Admin Dashboard Stats
+         * @description Return high-priority store metrics and chart-ready series for the last 7-90 days.
+         */
+        get: operations["read_admin_dashboard_stats_api_v1_admin_dashboard_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/": {
         parameters: {
             query?: never;
@@ -1059,6 +1079,21 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminDashboardStatsResponse */
+        AdminDashboardStatsResponse: {
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            period: components["schemas"]["DashboardPeriod"];
+            revenue: components["schemas"]["DashboardRevenueSummary"];
+            /** Revenue By Day */
+            revenue_by_day: components["schemas"]["DashboardRevenuePoint"][];
+            /** Orders By Status */
+            orders_by_status: components["schemas"]["DashboardOrderStatusCount"][];
+            inventory: components["schemas"]["DashboardInventorySummary"];
+        };
         /** AuditLogResponse */
         AuditLogResponse: {
             /** Id */
@@ -1323,6 +1358,92 @@ export interface components {
             discount_percentage: number;
             /** Sale Quantity */
             sale_quantity: number;
+        };
+        /** DashboardInventorySummary */
+        DashboardInventorySummary: {
+            /** Active Product Count */
+            active_product_count: number;
+            /** Low Stock Threshold */
+            low_stock_threshold: number;
+            /** Out Of Stock Count */
+            out_of_stock_count: number;
+            /** Low Stock Count */
+            low_stock_count: number;
+            /** Stock Distribution */
+            stock_distribution: components["schemas"]["DashboardStockStatusCount"][];
+            /** Out Of Stock Products */
+            out_of_stock_products: components["schemas"]["DashboardStockAlertProduct"][];
+            /** Low Stock Products */
+            low_stock_products: components["schemas"]["DashboardStockAlertProduct"][];
+        };
+        /** DashboardOrderStatusCount */
+        DashboardOrderStatusCount: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "cancelled" | "refunded";
+            /** Count */
+            count: number;
+        };
+        /** DashboardPeriod */
+        DashboardPeriod: {
+            /** Days */
+            days: number;
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             */
+            end_date: string;
+        };
+        /** DashboardRevenuePoint */
+        DashboardRevenuePoint: {
+            /**
+             * Order Date
+             * Format: date
+             */
+            order_date: string;
+            /** Captured Orders */
+            captured_orders: number;
+            /** Merchandise Sales */
+            merchandise_sales: string;
+            /** Gross Cash Collected */
+            gross_cash_collected: string;
+        };
+        /** DashboardRevenueSummary */
+        DashboardRevenueSummary: {
+            /** Merchandise Sales */
+            merchandise_sales: string;
+            /** Gross Cash Collected */
+            gross_cash_collected: string;
+            /** Captured Order Count */
+            captured_order_count: number;
+        };
+        /** DashboardStockAlertProduct */
+        DashboardStockAlertProduct: {
+            /** Product Id */
+            product_id: number;
+            /** Name */
+            name: string;
+            /** Sku */
+            sku: string | null;
+            /** Stock Quantity */
+            stock_quantity: number;
+        };
+        /** DashboardStockStatusCount */
+        DashboardStockStatusCount: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "in_stock" | "low_stock" | "out_of_stock";
+            /** Count */
+            count: number;
         };
         /** Education */
         Education: {
@@ -2022,10 +2143,6 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
         };
         /** WorkExperience */
         WorkExperience: {
@@ -3969,6 +4086,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": boolean;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_admin_dashboard_stats_api_v1_admin_dashboard_stats_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDashboardStatsResponse"];
                 };
             };
             /** @description Validation Error */

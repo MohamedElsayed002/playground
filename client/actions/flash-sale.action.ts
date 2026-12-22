@@ -3,6 +3,39 @@
 import { api } from "@/lib/api/client";
 import { cookies } from "next/headers";
 import { actionFailure, actionSuccess, getApiErrorMessage } from "@/lib/action-result";
+import type { components } from "@/lib/api/schema";
+
+export async function createFlashSaleAction(
+  data: components["schemas"]["CreateFlashSale"],
+) {
+  const accessToken = (await cookies()).get("fastapi_access")?.value;
+  if (!accessToken) {
+    return actionFailure("Please log in to create a flash sale.");
+  }
+
+  try {
+    const result = await api.POST("/api/v1/flash-sale/", {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: data,
+    });
+
+    if (result.error) {
+      return actionFailure(
+        getApiErrorMessage(
+          result.error,
+          "Unable to create flash sale.",
+          result.response.status,
+        ),
+      );
+    }
+
+    return actionSuccess(result.data);
+  } catch {
+    return actionFailure("Unable to create flash sale. Please try again.");
+  }
+}
 
 export async function redeemFlashSale(flashSaleId: number) {
   const accessToken = (await cookies()).get("fastapi_access")?.value;

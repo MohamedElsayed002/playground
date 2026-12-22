@@ -109,6 +109,7 @@ async function fetchFastAPIMe(accessToken: string) {
     username: profile.username,
     email: profile.email,
     avatarUrl: profile.avatar_url ?? null,
+    role: profile.role
   };
 }
 

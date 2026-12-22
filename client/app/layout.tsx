@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Provider from "@/providers";
+import ScrollToTopButton from "@/components/shared/back-to-top";
 import { TransitionProgressLayout } from "@/components/nextjs-docs/transition-progress-layout";
 
 const SariaStencilFont = localFont({
@@ -41,6 +42,7 @@ export default function RootLayout({
         <TransitionProgressLayout>
           <Provider>{children}</Provider>
         </TransitionProgressLayout>
+        <ScrollToTopButton />
       </body>
     </html>
   );

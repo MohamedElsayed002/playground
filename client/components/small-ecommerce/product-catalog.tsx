@@ -5,7 +5,7 @@ import { parseAsBoolean, parseAsInteger, parseAsString, useQueryState, useQueryS
 import { useProductCategories, useProducts } from "@/hooks/use-products";
 import { ProductPagination } from "./product-pagination";
 import { ProductsGrid } from "./products-grid";
-
+import { Skeleton } from '../../components/ui/skeleton'
 const pageSize = 20;
 
 export function ProductCatalog() {
@@ -77,7 +77,16 @@ export function ProductCatalog() {
 
       <div className="mt-6">
         {productsQuery.isPending ? (
-          <p className="rounded-xl bg-slate-50 p-6 text-center text-slate-600" role="status">Loading products…</p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3" aria-label="Loading products">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="space-y-4 rounded-2xl border border-slate-200 p-4">
+                <Skeleton className="aspect-[4/3] w-full bg-slate-200" />
+                <Skeleton className="h-5 w-3/4 bg-slate-200" />
+                <Skeleton className="h-4 w-1/2 bg-slate-200" />
+                <Skeleton className="h-10 w-full bg-slate-200" />
+              </div>
+            ))}
+          </div>
         ) : productsQuery.error ? (
           <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">{productsQuery.error.message}</p>
         ) : data?.items.length ? (
